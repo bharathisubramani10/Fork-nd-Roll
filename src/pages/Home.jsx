@@ -8,9 +8,17 @@ function Home() {
   const searchTerm = searchParams.get("search") || "";
   const featuredMovie = movies.find((movie) => movie.featured) || movies[0];
 
-  const filteredMovies = movies.filter((movie) =>
-    movie.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+const genre = searchParams.get("genre") || "";
+
+const filteredMovies = movies.filter((movie) => {
+  const matchesSearch = movie.title
+    .toLowerCase()
+    .includes(searchTerm.toLowerCase());
+
+  const matchesGenre = genre === "" || movie.genre === genre;
+
+  return matchesSearch && matchesGenre;
+});
 
   function handleSearchChange(event) {
     const value = event.target.value;
@@ -46,15 +54,35 @@ function Home() {
           <p className="eyebrow">Movie Collection</p>
           <h2>Explore Movies</h2>
         </div>
-        <label className="movie-search">
-          <span>Search by title</span>
-          <input
-            type="search"
-            placeholder="Try Orbit Cafe"
-            value={searchTerm}
-            onChange={handleSearchChange}
-          />
-        </label>
+       <label className="movie-filter">
+  <span>Filter by genre</span>
+  <select
+    value={genre}
+    onChange={(event) => {
+      const value = event.target.value;
+
+      if (value === "") {
+        setSearchParams(
+          searchTerm ? { search: searchTerm } : {}
+        );
+        return;
+      }
+
+      setSearchParams({
+        ...(searchTerm ? { search: searchTerm } : {}),
+        genre: value
+      });
+    }}
+  >
+    <option value="">All Genres</option>
+    <option value="Action">Action</option>
+    <option value="Comedy">Comedy</option>
+    <option value="Drama">Drama</option>
+    <option value="Sci-Fi">Sci-Fi</option>
+    <option value="Thriller">Thriller</option>
+    <option value="Animation">Animation</option>
+  </select>
+</label>
       </section>
 
       <MovieGrid movies={filteredMovies} />
