@@ -5,20 +5,38 @@ import movies from "../data/movies.js";
 
 function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const searchTerm = searchParams.get("search") || "";
-  const featuredMovie = movies.find((movie) => movie.featured) || movies[0];
+  const genre = searchParams.get("genre") || "";
+  const sort = searchParams.get("sort") || "";
 
-const genre = searchParams.get("genre") || "";
+  const featuredMovie =
+    movies.find((movie) => movie.featured) || movies[0];
 
-const filteredMovies = movies.filter((movie) => {
-  const matchesSearch = movie.title
-    .toLowerCase()
-    .includes(searchTerm.toLowerCase());
+  // Filter movies based on search and genre
+  const filteredMovies = movies.filter((movie) => {
+    const matchesSearch = movie.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
 
-  const matchesGenre = genre === "" || movie.genre === genre;
+    const matchesGenre =
+      genre === "" || movie.genre === genre;
 
-  return matchesSearch && matchesGenre;
-});
+    return matchesSearch && matchesGenre;
+  });
+
+  // Sort movies based on rating
+  const sortedMovies = [...filteredMovies].sort((a, b) => {
+    if (sort === "high") {
+      return b.rating - a.rating;
+    }
+
+    if (sort === "low") {
+      return a.rating - b.rating;
+    }
+
+    return 0;
+  });
 
   function handleSearchChange(event) {
     const value = event.target.value;
@@ -28,7 +46,31 @@ const filteredMovies = movies.filter((movie) => {
       return;
     }
 
-    setSearchParams({ search: value });
+    setSearchParams({
+      search: value,
+      ...(genre ? { genre } : {}),
+      ...(sort ? { sort } : {}),
+    });
+  }
+
+  function handleGenreChange(event) {
+    const value = event.target.value;
+
+    setSearchParams({
+      ...(searchTerm ? { search: searchTerm } : {}),
+      ...(value ? { genre: value } : {}),
+      ...(sort ? { sort } : {}),
+    });
+  }
+
+  function handleSortChange(event) {
+    const value = event.target.value;
+
+    setSearchParams({
+      ...(searchTerm ? { search: searchTerm } : {}),
+      ...(genre ? { genre } : {}),
+      ...(value ? { sort: value } : {}),
+    });
   }
 
   return (
@@ -36,17 +78,30 @@ const filteredMovies = movies.filter((movie) => {
       <section className="hero">
         <div className="hero-content">
           <p className="eyebrow">Featured Movie</p>
+
           <h1>{featuredMovie.title}</h1>
-          <p className="hero-description">{featuredMovie.description}</p>
+
+          <p className="hero-description">
+            {featuredMovie.description}
+          </p>
+
           <div className="hero-details">
             <span>{featuredMovie.genre}</span>
             <span>★ {featuredMovie.rating}</span>
           </div>
-          <Link className="button" to={`/movies/${featuredMovie.id}`}>
+
+          <Link
+            className="button"
+            to={`/movies/${featuredMovie.id}`}
+          >
             View Details
           </Link>
         </div>
-        <img src={featuredMovie.poster} alt={`${featuredMovie.title} poster`} />
+
+        <img
+          src={featuredMovie.poster}
+          alt={`${featuredMovie.title} poster`}
+        />
       </section>
 
       <section className="section-heading" id="movies">
@@ -54,38 +109,50 @@ const filteredMovies = movies.filter((movie) => {
           <p className="eyebrow">Movie Collection</p>
           <h2>Explore Movies</h2>
         </div>
-       <label className="movie-filter">
-  <span>Filter by genre</span>
-  <select
-    value={genre}
-    onChange={(event) => {
-      const value = event.target.value;
 
-      if (value === "") {
-        setSearchParams(
-          searchTerm ? { search: searchTerm } : {}
-        );
-        return;
-      }
+        <div className="movie-filters">
 
-      setSearchParams({
-        ...(searchTerm ? { search: searchTerm } : {}),
-        genre: value
-      });
-    }}
-  >
-    <option value="">All Genres</option>
-    <option value="Action">Action</option>
-    <option value="Comedy">Comedy</option>
-    <option value="Drama">Drama</option>
-    <option value="Sci-Fi">Sci-Fi</option>
-    <option value="Thriller">Thriller</option>
-    <option value="Animation">Animation</option>
-  </select>
-</label>
+          {/* Genre Filter */}
+          <label className="movie-filter">
+            <span>Filter by genre</span>
+
+            <select
+              value={genre}
+              onChange={handleGenreChange}
+            >
+              <option value="">All Genres</option>
+              <option value="Action">Action</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Drama">Drama</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Thriller">Thriller</option>
+              <option value="Animation">Animation</option>
+            </select>
+          </label>
+
+          {/* Rating Sort */}
+          <label className="movie-filter">
+            <span>Sort by rating</span>
+
+            <select
+              value={sort}
+              onChange={handleSortChange}
+            >
+              <option value="">Default</option>
+              <option value="high">
+                Highest Rating
+              </option>
+              <option value="low">
+                Lowest Rating
+              </option>
+            </select>
+          </label>
+
+        </div>
       </section>
 
-      <MovieGrid movies={filteredMovies} />
+      {/* Display filtered + sorted movies */}
+      <MovieGrid movies={sortedMovies} />
     </>
   );
 }

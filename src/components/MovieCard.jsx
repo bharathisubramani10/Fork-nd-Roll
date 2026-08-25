@@ -1,22 +1,85 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 function MovieCard({ movie }) {
+  const [isInWatchlist, setIsInWatchlist] = useState(false);
+
+  useEffect(() => {
+    const savedWatchlist =
+      JSON.parse(localStorage.getItem("watchlist")) || [];
+
+    setIsInWatchlist(savedWatchlist.includes(movie.id));
+  }, [movie.id]);
+
+  function toggleWatchlist() {
+    const savedWatchlist =
+      JSON.parse(localStorage.getItem("watchlist")) || [];
+
+    let updatedWatchlist;
+
+    if (savedWatchlist.includes(movie.id)) {
+      updatedWatchlist = savedWatchlist.filter(
+        (id) => id !== movie.id
+      );
+    } else {
+      updatedWatchlist = [...savedWatchlist, movie.id];
+    }
+
+    localStorage.setItem(
+      "watchlist",
+      JSON.stringify(updatedWatchlist)
+    );
+
+    setIsInWatchlist(
+      updatedWatchlist.includes(movie.id)
+    );
+  }
+
   return (
     <article className="movie-card">
-      <img src={movie.poster} alt={`${movie.title} poster`} />
+      <img
+        src={movie.poster}
+        alt={`${movie.title} poster`}
+      />
+
       <div className="movie-card-content">
         <div className="movie-card-meta">
           <span>{movie.genre}</span>
           <span>{movie.year}</span>
         </div>
+
         <h3>{movie.title}</h3>
+
         <p>{movie.description}</p>
+
         <div className="movie-card-footer">
-          <span className="rating">★ {movie.rating}</span>
-          <Link className="button button-small" to={`/movies/${movie.id}`}>
-            View Details
-          </Link>
+          <span className="rating">
+            ★ {movie.rating}
+          </span>
+
+          <div className="movie-card-actions">
+            <button
+              type="button"
+              className={`watchlist-button ${
+                isInWatchlist ? "added" : ""
+              }`}
+              onClick={toggleWatchlist}
+              aria-label={
+                isInWatchlist
+                  ? `Remove ${movie.title} from watchlist`
+                  : `Add ${movie.title} to watchlist`
+              }
+            >
+              {isInWatchlist ? "♥ Saved" : "♡ Watchlist"}
+            </button>
+
+            <Link
+              className="button button-small"
+              to={`/movies/${movie.id}`}
+            >
+              View Details
+            </Link>
+          </div>
         </div>
       </div>
     </article>

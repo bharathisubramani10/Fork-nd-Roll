@@ -509,3 +509,191 @@ main {
     width: 100%;
   }
 }
+.movie-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.watchlist-button {
+  border: 1px solid currentColor;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  transition: 0.2s ease;
+}
+
+.watchlist-button:hover {
+  transform: translateY(-1px);
+}
+
+.watchlist-button.added {
+  font-weight: 600;
+}
+
+.watchlist-page {
+  padding: 40px 0;
+}
+
+.watchlist-count {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .movie-card-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .watchlist-button,
+  .movie-card-actions .button {
+    width: 100%;
+    text-align: center;
+  }
+}
+/* =========================
+   DARK MODE
+   ========================= */
+
+html {
+  transition: background-color 0.3s ease;
+}
+
+body {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.theme-toggle {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+}
+
+/* Main dark mode */
+
+html.dark-mode body {
+  background: #121212;
+  color: #f5f5f5;
+}
+
+/* Navbar */
+
+html.dark-mode .navbar {
+  background: #181818;
+  color: #ffffff;
+}
+
+/* Links */
+
+html.dark-mode .navbar a {
+  color: #ffffff;
+}
+
+/* Movie section */
+
+html.dark-mode .movie-card {
+  background: #1e1e1e;
+  color: #ffffff;
+  border-color: #333333;
+}
+
+html.dark-mode .movie-card p {
+  color: #cccccc;
+}
+
+html.dark-mode .movie-card-meta {
+  color: #bbbbbb;
+}
+
+/* Movie grid */
+
+html.dark-mode .movie-grid {
+  color: #ffffff;
+}
+
+/* Section headings */
+
+html.dark-mode .section-heading {
+  color: #ffffff;
+}
+
+html.dark-mode .section-heading p {
+  color: #bbbbbb;
+}
+
+/* Hero section */
+
+html.dark-mode .hero {
+  background: #181818;
+  color: #ffffff;
+}
+
+html.dark-mode .hero-description {
+  color: #cccccc;
+}
+
+html.dark-mode .hero-details {
+  color: #dddddd;
+}
+
+/* Search input */
+
+html.dark-mode .nav-search input {
+  background: #242424;
+  color: #ffffff;
+  border-color: #444444;
+}
+
+html.dark-mode .nav-search input::placeholder {
+  color: #aaaaaa;
+}
+
+/* Select dropdowns */
+
+html.dark-mode select {
+  background: #242424;
+  color: #ffffff;
+  border-color: #444444;
+}
+
+/* Empty state */
+
+html.dark-mode .empty-state {
+  background: #1e1e1e;
+  color: #ffffff;
+}
+
+/* Watchlist */
+
+html.dark-mode .watchlist-page {
+  color: #ffffff;
+}
+
+/* Buttons */
+
+html.dark-mode .button {
+  color: #ffffff;
+}
+
+/* Footer */
+
+html.dark-mode footer {
+  background: #181818;
+  color: #ffffff;
+}
